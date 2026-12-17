@@ -488,6 +488,116 @@ static LRESULT CALLBACK keyboardLLHook(int code, WPARAM wParam, LPARAM lParam)
 // events very early.  the earlier the better.
 //
 
+static bool monitorContains(int32_t x, int32_t y)
+{
+  POINT p;
+  p.x = x;
+  p.y = y;
+  return MonitorFromPoint(p, MONITOR_DEFAULTTONULL) != nullptr;
+}
+
+// Last point known to lie on a monitor. A move that leaves every monitor has
+// stepped into a gap of the virtual desktop.
+static int32_t g_onMonitorX = 0;
+static int32_t g_onMonitorY = 0;
+static bool g_onMonitorValid = false;
+
+// The jump zone is the outer edge of the virtual desktop. A monitor that
+// stops short of that edge never reaches it: the laptop sits lower than the
+// external monitors, so only the laptop's bottom is the virtual bottom.
+// Pushing off an external monitor steps into the empty strip under it, and
+// Windows then drags the cursor back. That drag is the pause. Treat the step
+// off the monitor as the exit and report it on the virtual edge.
+static bool leaveMonitorEdge(int32_t &x, int32_t &y, bool &inside, const RECT &rc, int32_t edgeX, int32_t edgeY)
+{
+  const int32_t left = g_xComputer;
+  const int32_t top = g_yComputer;
+  const int32_t right = g_xComputer + g_wComputer - 1;
+  const int32_t bottom = g_yComputer + g_hComputer - 1;
+  const int32_t pastBottom = y - (rc.bottom - 1);
+  const int32_t pastTop = rc.top - y;
+  const int32_t pastLeft = rc.left - x;
+  const int32_t pastRight = x - (rc.right - 1);
+  // 0 on the outer pixel, positive once the cursor has stepped off the monitor.
+  const int32_t entered = 1 - g_zoneSize;
+
+  using enum DirectionMask;
+  if ((g_zoneSides & static_cast<int>(BottomMask)) != 0 && pastBottom >= entered && pastBottom >= pastTop &&
+      pastBottom >= pastLeft && pastBottom >= pastRight && !monitorContains(edgeX, rc.bottom)) {
+    y = bottom;
+    inside = true;
+    return true;
+  }
+  if ((g_zoneSides & static_cast<int>(TopMask)) != 0 && pastTop >= entered && pastTop >= pastBottom &&
+      pastTop >= pastLeft && pastTop >= pastRight && !monitorContains(edgeX, rc.top - 1)) {
+    y = top;
+    inside = true;
+    return true;
+  }
+  if ((g_zoneSides & static_cast<int>(LeftMask)) != 0 && pastLeft >= entered && pastLeft >= pastRight &&
+      pastLeft >= pastTop && pastLeft >= pastBottom && !monitorContains(rc.left - 1, edgeY)) {
+    x = left;
+    inside = true;
+    return true;
+  }
+  if ((g_zoneSides & static_cast<int>(RightMask)) != 0 && pastRight >= entered && pastRight >= pastLeft &&
+      pastRight >= pastTop && pastRight >= pastBottom && !monitorContains(rc.right, edgeY)) {
+    x = right;
+    inside = true;
+    return true;
+  }
+  return false;
+}
+
+static void extendJumpZoneToMonitorEdges(int32_t &x, int32_t &y, bool &inside)
+{
+  if (inside || g_zoneSize <= 0 || g_wComputer <= 0 || g_hComputer <= 0) {
+    return;
+  }
+
+  POINT origin;
+  origin.x = x;
+  origin.y = y;
+  HMONITOR monitor = MonitorFromPoint(origin, MONITOR_DEFAULTTONULL);
+  if (monitor != nullptr) {
+    g_onMonitorX = x;
+    g_onMonitorY = y;
+    g_onMonitorValid = true;
+
+    MONITORINFO info;
+    info.cbSize = sizeof(info);
+    if (GetMonitorInfo(monitor, &info) == FALSE) {
+      return;
+    }
+    // On the outer pixel, or within the jump zone of it.
+    if (y >= info.rcMonitor.bottom - g_zoneSize || y < info.rcMonitor.top + g_zoneSize ||
+        x < info.rcMonitor.left + g_zoneSize || x >= info.rcMonitor.right - g_zoneSize) {
+      leaveMonitorEdge(x, y, inside, info.rcMonitor, g_onMonitorX, g_onMonitorY);
+    }
+    return;
+  }
+
+  if (!g_onMonitorValid) {
+    return;
+  }
+
+  // In the gap. The monitor just left is the exit Windows is about to drag
+  // the cursor back onto.
+  POINT previous;
+  previous.x = g_onMonitorX;
+  previous.y = g_onMonitorY;
+  monitor = MonitorFromPoint(previous, MONITOR_DEFAULTTONULL);
+  if (monitor == nullptr) {
+    return;
+  }
+  MONITORINFO info;
+  info.cbSize = sizeof(info);
+  if (GetMonitorInfo(monitor, &info) == FALSE) {
+    return;
+  }
+  leaveMonitorEdge(x, y, inside, info.rcMonitor, g_onMonitorX, g_onMonitorY);
+}
+
 static bool mouseHookHandler(WPARAM wParam, int32_t x, int32_t y, int32_t data)
 {
   switch (wParam) {
@@ -580,6 +690,8 @@ static bool mouseHookHandler(WPARAM wParam, int32_t x, int32_t y, int32_t data)
       if (!inside && (g_zoneSides & static_cast<int>(BottomMask)) != 0) {
         inside = (y >= g_yComputer + g_hComputer - g_zoneSize);
       }
+
+      extendJumpZoneToMonitorEdges(x, y, inside);
 
       // relay the event
       PostThreadMessage(g_threadID, DESKFLOW_MSG_MOUSE_MOVE, x, y);
