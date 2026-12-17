@@ -865,6 +865,10 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation>再試行</translation>
     </message>
     <message>
+        <source>Always Ignore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Disable</source>
         <translation>無効化</translation>
     </message>
@@ -1292,6 +1296,14 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>Remove all settings</source>
         <translation>すべての設定を消去する</translation>
+    </message>
+    <message>
+        <source>Do not show the &quot;Background service offline&quot; warning when the background service stops or restarts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable service offline warning</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

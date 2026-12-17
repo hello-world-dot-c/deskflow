@@ -67,6 +67,7 @@ public:
   {
     inline static const auto ConfigFile = QStringLiteral("daemon/configFile");
     inline static const auto Elevate = QStringLiteral("daemon/elevate");
+    inline static const auto IgnoreOffline = QStringLiteral("daemon/ignoreOffline");
     inline static const auto LogFile = QStringLiteral("daemon/logFile");
     inline static const auto LogLevel = QStringLiteral("daemon/logLevel");
   };
@@ -296,6 +297,7 @@ private:
     , Core::Language
     , Daemon::ConfigFile
     , Daemon::Elevate
+    , Daemon::IgnoreOffline
     , Daemon::LogFile
     , Daemon::LogLevel
     , Log::File
@@ -348,6 +350,7 @@ private:
     , Core::PreventSleep
     , Core::EnableEnterCommand
     , Core::EnableExitCommand
+    , Daemon::IgnoreOffline
     , Client::DynamicConnectionRetry
     , Client::InvertYScroll
     , Client::InvertXScroll

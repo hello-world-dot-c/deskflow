@@ -227,12 +227,19 @@ bool showUpdateCheckOption(QWidget *parent)
 
 bool showDaemonOffline(QWidget *parent)
 {
+  // The user chose to never be told about the background service going offline
+  // (Preferences > Advanced > Disable service offline warning).
+  if (Settings::value(Settings::Daemon::IgnoreOffline).toBool()) {
+    return false;
+  }
+
   QMessageBox message(parent);
   message.setIcon(QMessageBox::Warning);
   message.setWindowTitle(QObject::tr("Background service offline"));
 
   message.addButton(QObject::tr("Retry"), QMessageBox::AcceptRole);
   const auto ignore = message.addButton(QObject::tr("Ignore"), QMessageBox::RejectRole);
+  const auto alwaysIgnore = message.addButton(QObject::tr("Always Ignore"), QMessageBox::RejectRole);
   const auto disable = message.addButton(QObject::tr("Disable"), QMessageBox::NoRole);
 
   message.setText(
@@ -249,6 +256,9 @@ bool showDaemonOffline(QWidget *parent)
   message.exec();
 
   if (message.clickedButton() == ignore) {
+    return false;
+  } else if (message.clickedButton() == alwaysIgnore) {
+    Settings::setValue(Settings::Daemon::IgnoreOffline, true);
     return false;
   } else if (message.clickedButton() == disable) {
     Settings::setValue(Settings::Core::ProcessMode, Settings::ProcessMode::Desktop);

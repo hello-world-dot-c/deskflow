@@ -801,6 +801,19 @@
             </property>
            </widget>
           </item>
+          <item row="2" column="0">
+           <widget class="QCheckBox" name="cbIgnoreDaemonOffline">
+            <property name="toolTip">
+             <string>Do not show the "Background service offline" warning when the background service stops or restarts</string>
+            </property>
+            <property name="text">
+             <string>Disable service offline warning</string>
+            </property>
+            <property name="autoExclusive">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>

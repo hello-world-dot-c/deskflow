@@ -42,8 +42,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Fallback for when git can not be found
 set(DESKFLOW_VERSION_MAJOR 1)
 set(DESKFLOW_VERSION_MINOR 27)
-set(DESKFLOW_VERSION_PATCH 0)
+set(DESKFLOW_VERSION_PATCH 1)
 set(DESKFLOW_VERSION_TWEAK 0)
+# Pre-release label shown after the version number (leave empty for a final release)
+set(DESKFLOW_VERSION_LABEL " beta")
 
 # Get the version from git if it's a git repository
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.git)
@@ -80,6 +82,13 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.git)
     unset(GITREV)
   endif()
 endif()
+
+# This is the 1.27.1 beta. The git tag this tree is based on is v1.27.0, so pin the
+# version rather than letting "git describe" report 1.27.0.
+set(DESKFLOW_VERSION_MAJOR 1)
+set(DESKFLOW_VERSION_MINOR 27)
+set(DESKFLOW_VERSION_PATCH 1)
+set(DESKFLOW_VERSION_TWEAK 0)
 
 #generate vcpkg file if needed
 if(WIN32)

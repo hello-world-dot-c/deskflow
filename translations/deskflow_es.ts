@@ -863,6 +863,10 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
         <translation type="unfinished">Reintentar</translation>
     </message>
     <message>
+        <source>Always Ignore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Disable</source>
         <translation type="unfinished">Desactivar</translation>
     </message>
@@ -1290,6 +1294,14 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
     <message>
         <source>Remove all settings</source>
         <translation type="unfinished">Eliminar todas las configuraciones</translation>
+    </message>
+    <message>
+        <source>Do not show the &quot;Background service offline&quot; warning when the background service stops or restarts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable service offline warning</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

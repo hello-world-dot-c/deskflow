@@ -863,6 +863,10 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <translation>Riprova</translation>
     </message>
     <message>
+        <source>Always Ignore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Disable</source>
         <translation>Disabilita</translation>
     </message>
@@ -1290,6 +1294,14 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     <message>
         <source>Remove all settings</source>
         <translation type="unfinished">Rimuovi tutte le impostazioni</translation>
+    </message>
+    <message>
+        <source>Do not show the &quot;Background service offline&quot; warning when the background service stops or restarts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable service offline warning</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

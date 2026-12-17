@@ -863,6 +863,10 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation>Повторить</translation>
     </message>
     <message>
+        <source>Always Ignore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Disable</source>
         <translation>Отключить</translation>
     </message>
@@ -1288,6 +1292,14 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>Remove all settings</source>
         <translation type="unfinished">Удалить все настройки</translation>
+    </message>
+    <message>
+        <source>Do not show the &quot;Background service offline&quot; warning when the background service stops or restarts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable service offline warning</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
